@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Operación: Asepsia Total</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+
+ margin:0;font-family:Arial,sans-serif;color:#fff;
+
+ background:#101d39;
+
+ min-height:100vh;
+
+}
+
+header{
+
+ background:linear-gradient(120deg,#087f83,#263f83);
+
+ padding:20px;text-align:center;
+
+}
+
+header h1{margin:5px;font-size:27px}
+
+header p{margin:5px;color:#d5ffff}
+
+main{max-width:750px;margin:auto;padding:16px}
+
+.panel{
+
+ background:#1c2c4e;border:1px solid #405779;
+
+ border-radius:20px;padding:22px;
+
+ box-shadow:0 8px 25px #0004;margin:15px 0;
+
+}
+
+h2{color:#6ce5d5}
+
+h3{color:#ffda78}
+
+button{
+
+ border:0;border-radius:12px;padding:13px 17px;
+
+ cursor:pointer;font-size:15px;font-weight:bold;
+
+ margin:5px;transition:.2s;
+
+}
+
+button:hover{transform:scale(1.03)}
+
+.primary{background:#28d5bd;color:#102c3c}
+
+.secondary{background:#455b80;color:white}
+
+.option{
+
+ display:block;width:100%;text-align:left;
+
+ background:#304568;color:white;
+
+ border:2px solid #4c668e;
+
+ margin:10px 0;padding:15px;
+
+}
+
+.option:hover{background:#405e86}
+
+.option:disabled{opacity:1}
+
+.correct{background:#176d58!important;border-color:#54e5ae!important}
+
+.wrong{background:#873c52!important;border-color:#ff8297!important}
+
+.hidden{display:none!important}
+
+.stats{
+
+ display:grid;grid-template-columns:repeat(3,1fr);
+
+ gap:8px;margin:15px 0;
+
+}
+
+.stat{
+
+ background:#293d60;border-radius:12px;
+
+ padding:12px;text-align:center;
+
+}
+
+.stat strong{display:block;font-size:23px;color:#75e9d8}
+
+.bar{
+
+ height:12px;background:#40516e;border-radius:20px;
+
+ overflow:hidden;margin:12px 0;
+
+}
+
+#progress{
+
+ height:100%;width:0%;background:#36e0b9;
+
+ transition:.4s;
+
+}
+
+#timerbar{
+
+ height:9px;background:#ffcb63;width:100%;
+
+ transition:width 1s linear;
+
+}
+
+.feedback{
+
+ min-height:55px;padding:13px;
+
+ background:#293d60;border-radius:12px;margin:15px 0;
+
+}
+
+.level-tag{
+
+ display:inline-block;padding:7px 12px;
+
+ border-radius:20px;background:#584d91;
+
+ color:white;font-weight:bold;font-size:13px;
+
+}
+
+.heart{font-size:22px;letter-spacing:4px}
+
+.step{
+
+ padding:13px;background:#304568;border-radius:10px;
+
+ margin:8px 0;display:flex;justify-content:space-between;
+
+ align-items:center;gap:5px;
+
+}
+
+.step button{padding:7px 11px;margin:2px}
+
+footer{text-align:center;color:#9eafc9;padding:20px}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+ <div style="font-size:38px">🧤 🫧 🏥</div>
+
+ <h1>OPERACIÓN: ASEPSIA TOTAL</h1>
+
+ <p>¡Tu misión es proteger al paciente!</p>
+
+</header>
+
+<main>
+
+<div class="panel" id="welcome">
+
+ <div style="font-size:65px">🧑‍⚕️</div>
+
+ <h2>¡Bienvenido al quirófano!</h2>
+
+ <p>Eres parte del equipo quirúrgico. Para comenzar la operación deberás superar tres niveles y demostrar tus conocimientos sobre el lavado de manos quirúrgico.</p>
+
+ <div class="stats">
+
+  <div class="stat">🎮<strong>3</strong>Niveles</div>
+
+  <div class="stat">❤️<strong>3</strong>Vidas</div>
+
+  <div class="stat">⭐<strong>90</strong>Puntos posibles</div>
+
+ </div>
+
+ <button class="primary" onclick="startGame()">🚀 INICIAR MISIÓN</button>
+
+ <button class="secondary" onclick="toggleMusic()" id="musicStart">🔊 Activar música</button>
+
+ <p style="font-size:12px;color:#afc2d8">Usa tus conocimientos, responde rápido y evita la contaminación.</p>
+
+</div>
+
+<div class="panel hidden" id="game">
+
+ <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+
+  <span class="level-tag" id="levelName">NIVEL 1</span>
+
+  <span class="heart" id="lives">❤️❤️❤️</span>
+
+ </div>
+
+ <div class="stats">
+
+  <div class="stat">⭐<strong id="score">0</strong>Puntos</div>
+
+  <div class="stat">⏱️<strong id="time">20</strong>Segundos</div>
+
+  <div class="stat">🎯<strong id="round">1/9</strong>Reto</div>
+
+ </div>
+
+ <div class="bar"><div id="progress"></div></div>
+
+ <div class="bar"><div id="timerbar"></div></div>
+
+ <h2 id="challengeTitle">Desafío</h2>
+
+ <p id="question"></p>
+
+ <div id="answers"></div>
+
+ <div class="feedback" id="feedback">¡Selecciona tu respuesta!</div>
+
+ <button class="primary hidden" id="next" onclick="nextChallenge()">SIGUIENTE ➜</button>
+
+ <button class="secondary" onclick="toggleMusic()" id="musicGame">🔊 Música</button>
+
+</div>
+
+<div class="panel hidden" id="final">
+
+ <div style="font-size:75px" id="medal">🏆</div>
+
+ <h2 id="finalTitle">¡MISIÓN COMPLETADA!</h2>
+
+ <h3 id="finalPoints"></h3>
+
+ <p id="finalMessage"></p>
+
+ <div class="stats">
+
+  <div class="stat">⭐<strong id="correctCount">0</strong>Correctas</div>
+
+  <div class="stat">❌<strong id="wrongCount">0</strong>Errores</div>
+
+  <div class="stat">🏅<strong id="rating">0%</strong>Precisión</div>
+
+ </div>
+
+ <button class="primary" onclick="startGame()">🔄 VOLVER A JUGAR</button>
+
+</div>
+
+</main>
+
+<footer>Licenciatura en Enfermería | Educación para la salud 🩵</footer>
+
+<script>
+
+const levels = [
+
+{
+
+ name:"NIVEL 1 · PREPARACIÓN",
+
+ title:"🧼 Prepara tus manos",
+
+ questions:[
+
+  {
+
+   q:"¿Qué debes retirar antes de comenzar el lavado quirúrgico?",
+
+   a:["Anillos, pulseras y reloj","Solamente el reloj","Nada, puedes comenzar"],
+
+   c:0,
+
+   info:"¡Correcto! Debes retirar todos los accesorios."
+
+  },
+
+  {
+
+   q:"¿Cuál es el objetivo del lavado quirúrgico?",
+
+   a:["Aromatizar las manos","Reducir la flora microbiana de manos y antebrazos","Solamente quitar la suciedad visible"],
+
+   c:1,
+
+   info:"¡Excelente! Ayuda a reducir los microorganismos y prevenir infecciones."
+
+  },
+
+  {
+
+   q:"¿Qué producto puede utilizarse para la antisepsia quirúrgica?",
+
+   a:["Jabón común sin indicación quirúrgica","Agua solamente","Jabón antimicrobiano o solución hidroalcohólica quirúrgica autorizada"],
+
+   c:2,
+
+   info:"¡Muy bien! Debe utilizarse un producto indicado para antisepsia quirúrgica."
+
+  }
+
+ ]
+
+},
+
+{
+
+ name:"NIVEL 2 · TÉCNICA",
+
+ title:"💧 Domina el procedimiento",
+
+ questions:[
+
+  {
+
+   q:"Durante el enjuague, ¿cómo deben mantenerse las manos?",
+
+   a:["Por debajo de los codos","Por encima de los codos","A la altura de la cintura"],
+
+   c:1,
+
+   info:"¡Correcto! Las manos se mantienen por encima de los codos."
+
+  },
+
+  {
+
+   q:"¿Qué zonas deben frotarse durante la preparación?",
+
+   a:["Palmas, dorsos, dedos, espacios interdigitales y antebrazos","Únicamente las palmas","Solamente las uñas"],
+
+   c:0,
+
+   info:"¡Excelente! Se incluyen todas las superficies indicadas por la técnica."
+
+  },
+
+  {
+
+   q:"¿Cómo se realiza el secado con una toalla estéril?",
+
+   a:["De los codos hacia los dedos","En cualquier dirección","De los dedos hacia los codos"],
+
+   c:2,
+
+   info:"¡Muy bien! Se seca de los dedos hacia los codos, con una zona diferente para cada brazo."
+
+  }
+
+ ]
+
+},
+
+{
+
+ name:"NIVEL 3 · PROTEGE AL PACIENTE",
+
+ title:"🚨 Evita la contaminación",
+
+ questions:[
+
+  {
+
+   q:"Después del lavado, tocas tu celular. ¿Qué sucedió?",
+
+   a:["No hay ningún problema","Puedes haber contaminado nuevamente tus manos","Mejoró la antisepsia"],
+
+   c:1,
+
+   info:"¡Correcto! Tocar objetos no estériles puede recontaminar las manos."
+
+  },
+
+  {
+
+   q:"¿Qué debes hacer si tocas una superficie no estéril después de preparar tus manos?",
+
+   a:["Continuar como si nada","Colocarte los guantes inmediatamente","Repetir la preparación según el protocolo institucional"],
+
+   c:2,
+
+   info:"¡Así es! Debes recuperar las condiciones de antisepsia conforme al protocolo."
+
+  },
+
+  {
+
+   q:"¿Qué sigue después de completar el lavado y secado?",
+
+   a:["Mantener las manos protegidas y colocarse los guantes estériles sin contaminarse","Tocar la bata personal","Apoyar las manos en el lavabo"],
+
+   c:0,
+
+   info:"¡MISIÓN CUMPLIDA! Mantener la asepsia es fundamental."
+
+  }
+
+ ]
+
+}
+
+];
+
+let level=0, question=0, score=0, lives=3;
+
+let correct=0, wrong=0, seconds=20;
+
+let timer=null, locked=false, audio=null, musicOn=false;
+
+let musicTimer=null, melodyIndex=0;
+
+function sound(freq=550,duration=.12,type="sine"){
+
+ if(!musicOn)return;
+
+ try{
+
+  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+
+  if(audio.state==="suspended")audio.resume();
+
+  let osc=audio.createOscillator();
+
+  let gain=audio.createGain();
+
+  osc.type=type;
+
+  osc.frequency.value=freq;
+
+  gain.gain.setValueAtTime(.08,audio.currentTime);
+
+  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+
+  osc.connect(gain);gain.connect(audio.destination);
+
+  osc.start();osc.stop(audio.currentTime+duration);
+
+ }catch(e){}
+
+}
+
+function toggleMusic(){
+
+ musicOn=!musicOn;
+
+ document.getElementById("musicStart").textContent=musicOn?"🔇 Silenciar música":"🔊 Activar música";
+
+ document.getElementById("musicGame").textContent=musicOn?"🔇 Silenciar música":"🔊 Activar música";
+
+ if(musicOn){
+
+  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+
+  audio.resume();
+
+  playMusic();
+
+ }else{
+
+  clearInterval(musicTimer);
+
+ }
+
+}
+
+function playMusic(){
+
+ clearInterval(musicTimer);
+
+ const notes=[392,440,523,440,392,330,392,523];
+
+ musicTimer=setInterval(()=>{
+
+  sound(notes[melodyIndex%notes.length],.2,"triangle");
+
+  melodyIndex++;
+
+ },380);
+
+}
+
+function startGame(){
+
+ clearInterval(timer);
+
+ level=0;question=0;score=0;lives=3;correct=0;wrong=0;
+
+ document.getElementById("welcome").classList.add("hidden");
+
+ document.getElementById("final").classList.add("hidden");
+
+ document.getElementById("game").classList.remove("hidden");
+
+ showQuestion();
+
+}
+
+function showQuestion(){
+
+ locked=false;
+
+ let q=levels[level].questions[question];
+
+ document.getElementById("levelName").textContent=levels[level].name;
+
+ document.getElementById("challengeTitle").textContent=levels[level].title;
+
+ document.getElementById("question").textContent=q.q;
+
+ document.getElementById("score").textContent=score;
+
+ document.getElementById("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+
+ document.getElementById("round").textContent=(level*3+question+1)+"/9";
+
+ document.getElementById("progress").style.width=((level*3+question)/9*100)+"%";
+
+ document.getElementById("feedback").textContent="¡Elige una respuesta!";
+
+ document.getElementById("next").classList.add("hidden");
+
+ let area=document.getElementById("answers");
+
+ area.innerHTML="";
+
+ q.a.forEach((answer,i)=>{
+
+  let btn=document.createElement("button");
+
+  btn.className="option";
+
+  btn.textContent=String.fromCharCode(65+i)+". "+answer;
+
+  btn.onclick=()=>answerQuestion(i,btn);
+
+  area.appendChild(btn);
+
+ });
+
+ startTimer();
+
+}
+
+function startTimer(){
+
+ clearInterval(timer);
+
+ seconds=20;
+
+ updateTime();
+
+ timer=setInterval(()=>{
+
+  seconds--;
+
+  updateTime();
+
+  if(seconds<=0){
+
+   clearInterval(timer);
+
+   if(!locked)answerQuestion(-1,null);
+
+  }
+
+ },1000);
+
+}
+
+function updateTime(){
+
+ document.getElementById("time").textContent=seconds;
+
+ document.getElementById("timerbar").style.width=(seconds/20*100)+"%";
+
+}
+
+function answerQuestion(choice,selected){
+
+ if(locked)return;
+
+ locked=true;
+
+ clearInterval(timer);
+
+ let q=levels[level].questions[question];
+
+ let buttons=document.querySelectorAll(".option");
+
+ buttons.forEach((b,i)=>{
+
+  b.disabled=true;
+
+  if(i===q.c)b.classList.add("correct");
+
+ });
+
+ let feedback=document.getElementById("feedback");
+
+ if(choice===q.c){
+
+  score+=10;
+
+  correct++;
+
+  feedback.textContent="🎉 ¡CORRECTO! +10 puntos. "+q.info;
+
+  sound(720,.25,"sine");
+
+ }else{
+
+  lives--;
+
+  wrong++;
+
+  if(selected)selected.classList.add("wrong");
+
+  feedback.textContent=(choice===-1?"⏰ ¡Se acabó el tiempo! ":"❌ ¡Respuesta incorrecta! ")+q.info;
+
+  sound(180,.3,"sawtooth");
+
+ }
+
+ document.getElementById("score").textContent=score;
+
+ document.getElementById("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+
+ document.getElementById("next").classList.remove("hidden");
+
+}
+
+function nextChallenge(){
+
+ if(lives<=0){finish();return;}
+
+ question++;
+
+ if(question>=3){
+
+  question=0;level++;
+
+  if(level>=3){finish();return;}
+
+  document.getElementById("challengeTitle").textContent="🌟 ¡NIVEL SUPERADO!";
+
+  document.getElementById("question").textContent="¡Excelente trabajo! Prepárate para el siguiente desafío.";
+
+  document.getElementById("answers").innerHTML="<div style='font-size:65px'>🏅</div>";
+
+  document.getElementById("feedback").textContent="Has demostrado tus habilidades. ¡Continúa!";
+
+  document.getElementById("next").textContent="INICIAR SIGUIENTE NIVEL ➜";
+
+  document.getElementById("next").onclick=()=>{
+
+   document.getElementById("next").onclick=nextChallenge;
+
+   document.getElementById("next").textContent="SIGUIENTE ➜";
+
+   showQuestion();
+
+  };
+
+  document.getElementById("next").classList.remove("hidden");
+
+  clearInterval(timer);
+
+  return;
+
+ }
+
+ document.getElementById("next").onclick=nextChallenge;
+
+ document.getElementById("next").textContent="SIGUIENTE ➜";
+
+ showQuestion();
+
+}
+
+function finish(){
+
+ clearInterval(timer);
+
+ document.getElementById("game").classList.add("hidden");
+
+ document.getElementById("final").classList.remove("hidden");
+
+ document.getElementById("finalPoints").textContent="Puntuación: "+score+" / 90";
+
+ document.getElementById("correctCount").textContent=correct;
+
+ document.getElementById("wrongCount").textContent=wrong;
+
+ document.getElementById("rating").textContent=Math.round(correct/9*100)+"%";
+
+ let medal,title,message;
+
+ if(score>=80){
+
+  medal="🏆";title="¡GUARDIÁN DE LA ASEPSIA!";
+
+  message="¡Excelente! Has demostrado un gran dominio de los conocimientos sobre lavado quirúrgico.";
+
+ }else if(score>=50){
+
+  medal="🥈";title="¡BUEN TRABAJO!";
+
+  message="Vas por buen camino. Sigue practicando para convertirte en un experto.";
+
+ }else{
+
+  medal="🩵";title="¡SIGUE ENTRENANDO!";
+
+  message="Cada intento te ayuda a aprender. Repasa la técnica y vuelve a intentarlo.";
+
+ }
+
+ document.getElementById("medal").textContent=medal;
+
+ document.getElementById("finalTitle").textContent=title;
+
+ document.getElementById("finalMessage").textContent=message;
+
+ sound(660,.4);
+
+ document.getElementById("progress").style.width="100%";
+
+}
+
+</script>
+
+</body>
+
+</html>
